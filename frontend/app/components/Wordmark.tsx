@@ -3,38 +3,80 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { ArrowUpRight, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  X,
+  Wallet,
+  ChartNoAxesColumnIncreasing,
+  SlidersHorizontal,
+  ShieldCheck,
+  Coins,
+  Users,
+  Gauge,
+  ChartLine,
+  Telescope,
+} from "lucide-react";
 import "./story.css";
 
-const chapters = [
-  [
-    "The problem",
-    "Buying a coffee tells a café what you bought once. It tells them very little about whether you want a promotion every morning. You end up muting messages, and the café keeps spending money without knowing who’s interested.",
-  ],
-  [
-    "How Perkly works",
-    "You choose the topics you care about, then give each brand permission separately. Perkly checks those choices against active campaigns, your minimum reward and your daily limit before showing you an offer.",
-  ],
-  [
-    "For customers",
-    "Say you choose Food & Restaurants and set a ₹10 minimum. Approve Gather Coffee and its ₹15 sample offer can appear. Complete the qualifying action and you’ll see ₹15 in your demo wallet. You can revoke permission immediately and still see offers from other brands you approve.",
-  ],
-  [
-    "For companies",
-    "Gather Coffee can set a campaign budget, choose dates and specify the reward for each qualifying action. The dashboard shows how many people are eligible, how many actions they took and how much of the budget went to rewards. The café can pause the campaign and compare results before spending more.",
-  ],
-  [
-    "What’s next",
-    "We plan to improve how offers are ranked within your choices and test opt-in WhatsApp delivery, subject to Meta’s approval. We’ll keep brand permission as a requirement even as matching improves.",
-  ],
-];
+const benefits = [
+  {
+    title: "For customers",
+    icon: Wallet,
+    theme: "violet",
+    items: [
+      [SlidersHorizontal, "Set a minimum reward and a daily offer limit."],
+      [ShieldCheck, "Approve brands individually. Revoke access anytime."],
+      [Coins, "Track each qualifying reward in your wallet."],
+    ],
+  },
+  {
+    title: "For companies",
+    icon: ChartNoAxesColumnIncreasing,
+    theme: "coral",
+    items: [
+      [Users, "Reach people who chose to hear from your brand."],
+      [Gauge, "Set a budget, dates and reward per action."],
+      [
+        ChartLine,
+        "Compare eligible audiences, actions and spend. Pause anytime.",
+      ],
+    ],
+  },
+] as const;
+
+function Benefits() {
+  return (
+    <div className="story-pair">
+      {benefits.map(({ title, icon: Icon, theme, items }) => (
+        <article key={title} className={"story-benefit " + theme}>
+          <div className="story-emblem" aria-hidden="true">
+            <Icon size={34} strokeWidth={1.7} />
+          </div>
+          <h3>{title}</h3>
+          <ul>
+            {items.map(([Symbol, copy]) => (
+              <li key={copy}>
+                <Symbol size={20} strokeWidth={1.7} aria-hidden="true" />
+                <span>{copy}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+  );
+}
 
 function Story({ dismiss }: { dismiss: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const card = dialog.current!;
     card.showModal();
-    return () => card.close();
+    document.dispatchEvent(new Event("perkly:story"));
+    return () => {
+      card.close();
+      document.dispatchEvent(new Event("perkly:story"));
+    };
   }, []);
   return createPortal(
     <dialog
@@ -49,40 +91,69 @@ function Story({ dismiss }: { dismiss: () => void }) {
         if (event.target === event.currentTarget) dialog.current?.close();
       }}
     >
-      <div className="story-content">
-        <div className="story-heading">
-          <button
-            type="button"
-            aria-label="Close about Perkly"
-            className="story-dismiss"
-            onClick={() => dialog.current?.close()}
-          >
-            <X size={21} />
-          </button>
-          <h2 id="story-title">Why Perkly?</h2>
-        </div>
-        <p className="story-note">
-          Perkly lets you decide which brands can reach you and lets companies
-          reward people who choose to engage.
-        </p>
-        <ol>
-          {chapters.map(([title, copy], index) => (
-            <li key={title}>
-              <span aria-hidden="true">0{index + 1}</span>
-              <div>
-                <h3>{title}</h3>
-                <p>{copy}</p>
+      <div className="story-panel">
+        <button
+          type="button"
+          aria-label="Close about Perkly"
+          className="story-dismiss"
+          onClick={() => dialog.current?.close()}
+        >
+          <X size={21} />
+        </button>
+        <div
+          className="story-content"
+          tabIndex={0}
+          role="region"
+          aria-label="How Perkly works"
+        >
+          <div className="story-heading">
+            <div className="story-art" aria-hidden="true">
+              <div className="story-trails">
+                <i />
+                <i />
+                <i />
               </div>
-            </li>
-          ))}
-        </ol>
-        <p className="story-note">
-          This demo simulates delivery, rewards and payouts. No messages are
-          sent or money transferred.
-        </p>
-        <Link href="/" onClick={() => dialog.current?.close()}>
-          Perkly home <ArrowUpRight size={17} />
-        </Link>
+            </div>
+            <h2 id="story-title">
+              Why <span>Perkly?</span>
+            </h2>
+            <p>
+              One coffee purchase can lead to months of unwanted promotions. You
+              tune out, and the café spends money reaching people who’ve lost
+              interest.
+            </p>
+            <p>
+              With Perkly, you choose who can reach you. Brands reward you for
+              actions you choose to take.
+            </p>
+          </div>
+          <Benefits />
+          <div className="story-example">
+            <strong>One offer, two perspectives</strong>
+            <p>
+              You approve Gather Coffee and set a ₹10 minimum. Its ₹15 offer
+              qualifies. Complete the action and your demo wallet gains ₹15. The
+              café sees one engagement and ₹15 in reward spend.
+            </p>
+          </div>
+          <div className="story-next">
+            <h3>
+              <Telescope size={21} aria-hidden="true" />
+              What’s next
+            </h3>
+            <p>
+              We plan to improve offer ranking and test opt-in WhatsApp
+              delivery, subject to Meta’s approval. Each brand will still need
+              your permission.
+            </p>
+          </div>
+          <div className="story-end">
+            <p>Delivery, rewards and payouts are simulated.</p>
+            <Link href="/" onClick={() => dialog.current?.close()}>
+              Perkly home <ArrowUpRight size={17} />
+            </Link>
+          </div>
+        </div>
       </div>
     </dialog>,
     document.body,

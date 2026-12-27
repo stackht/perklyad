@@ -1,5 +1,5 @@
 import { chapterPose } from "./sceneMotion";
-import { useMemo, useRef, useEffect } from "react";
+import { useMemo, useRef, useEffect, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as T from "three";
@@ -246,17 +246,29 @@ function Piece({ name }: { name: Form }) {
     const group = root.current;
     if (!node || !group) return;
     group.userData.anchor = node;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        group.userData.nearby = entry.isIntersecting;
+      },
+      { rootMargin: "96px" },
+    );
+    observer.observe(node);
     group.userData.button = node
       .closest("section")
       ?.querySelector("[aria-pressed]");
     group.traverse((o) => {
       if (o.name) group.userData[o.name] = o;
     });
+    return () => observer.disconnect();
   }, [name]);
   useFrame(({ clock, size, viewport }, dt) => {
     const g = root.current;
     if (!g?.userData.anchor) return;
     const m = g.userData;
+    if (m.nearby === false) {
+      g.visible = false;
+      return;
+    }
     const r = m.anchor.getBoundingClientRect();
     g.visible = r.bottom > 0 && r.top < size.height;
     if (!g.visible) return;
@@ -356,11 +368,32 @@ function Piece({ name }: { name: Form }) {
     </group>
   );
 }
+function NearbyModel({ name }: { name: Form }) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    const node = document.querySelector(
+      '.landing-dark [data-form="' + name + '"]',
+    );
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setMounted(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "60% 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [name]);
+  return mounted ? <Piece name={name} /> : null;
+}
 export default function SectionModels() {
   return (
     <>
       {(Object.keys(parts) as Form[]).map((name) => (
-        <Piece key={name} name={name} />
+        <NearbyModel key={name} name={name} />
       ))}
     </>
   );

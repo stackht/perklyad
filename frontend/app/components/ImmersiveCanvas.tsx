@@ -54,13 +54,13 @@ function OrbitFallback() {
 export default function ImmersiveCanvas() {
   const [mode, setMode] = useState<"loading" | "live" | "fallback">("loading");
   const ready = mode !== "loading";
+  const [visible, setVisible] = useState(true);
   useEffect(() => {
-    if (ready) return;
+    if (ready || !visible) return;
     const timer = setTimeout(() => setMode("fallback"), 6500);
     return () => clearTimeout(timer);
-  }, [ready]);
+  }, [ready, visible]);
   const [reduce, setReduce] = useState(reduced);
-  const [visible, setVisible] = useState(true);
   const canvas = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const layer = canvas.current;
@@ -140,11 +140,17 @@ export default function ImmersiveCanvas() {
     setReduce(reduced());
     const q = window.matchMedia("(prefers-reduced-motion: reduce)");
     const cb = () => setReduce(q.matches);
-    const visibility = () => setVisible(!document.hidden);
+    const visibility = () =>
+      setVisible(
+        !document.hidden && !document.querySelector(".perkly-story[open]"),
+      );
     q.addEventListener("change", cb);
+    visibility();
+    document.addEventListener("perkly:story", visibility);
     document.addEventListener("visibilitychange", visibility);
     return () => {
       q.removeEventListener("change", cb);
+      document.removeEventListener("perkly:story", visibility);
       document.removeEventListener("visibilitychange", visibility);
     };
   }, []);

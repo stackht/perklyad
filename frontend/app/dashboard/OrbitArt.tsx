@@ -11,15 +11,23 @@ export default function OrbitArt() {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     let onScreen = true;
-    const update = () => setVisible(onScreen && !document.hidden);
+    const update = () =>
+      setVisible(
+        onScreen &&
+          !document.hidden &&
+          !document.querySelector(".perkly-story[open]"),
+      );
     const observer = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
       update();
     });
     observer.observe(root.current!);
+    update();
+    document.addEventListener("perkly:story", update);
     document.addEventListener("visibilitychange", update);
     return () => {
       observer.disconnect();
+      document.removeEventListener("perkly:story", update);
       document.removeEventListener("visibilitychange", update);
     };
   }, []);

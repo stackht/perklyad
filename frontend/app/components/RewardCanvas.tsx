@@ -2,7 +2,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { heroExit } from "./sceneMotion";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment, Float, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import SectionModels from "./SectionModels";
 import * as THREE from "three";
 function RewardOrbit({
@@ -333,13 +333,7 @@ function Scene({
         count={embedded ? 48 : size.width < 768 ? 100 : 300}
         reducedMotion={reducedMotion}
       />
-      <Float
-        speed={reducedMotion ? 0 : 1}
-        rotationIntensity={0}
-        floatIntensity={0}
-      >
-        <RewardOrbit reducedMotion={reducedMotion} embedded={embedded} />
-      </Float>
+      <RewardOrbit reducedMotion={reducedMotion} embedded={embedded} />
     </>
   );
 }
@@ -347,7 +341,12 @@ function Scene({
 function FirstPaint({ done }: { done: () => void }) {
   const frames = useRef(0);
   useFrame(({ gl }) => {
-    if (!gl.getContext().isContextLost() && ++frames.current === 2) done();
+    if (
+      frames.current < 2 &&
+      !gl.getContext().isContextLost() &&
+      ++frames.current === 2
+    )
+      done();
   });
   return null;
 }
@@ -362,14 +361,20 @@ export default function RewardCanvas({
 }) {
   const [supported, setSupported] = useState(false);
   useEffect(() => {
-    if (document.createElement("canvas").getContext("webgl2"))
-      setSupported(true);
-    else setMode("fallback");
+    const probe = document.createElement("canvas").getContext("webgl2");
+    if (!probe) return setMode("fallback");
+    probe.getExtension("WEBGL_lose_context")?.loseContext();
+    setSupported(true);
   }, []);
   if (!supported) return null;
   return (
     <Canvas
-      dpr={[1, 1.75]}
+      dpr={[
+        1,
+        matchMedia("(pointer: coarse), (max-width: 767px)").matches
+          ? 1.25
+          : 1.75,
+      ]}
       camera={{ position: [0, 0, 6.3], fov: 38 }}
       gl={{
         alpha: true,

@@ -5,6 +5,11 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 export default function LenisProvider() {
   useEffect(() => {
+    if (
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      matchMedia("(pointer: coarse)").matches
+    )
+      return;
     gsap.registerPlugin(ScrollTrigger);
     const lenis = new Lenis({
       smoothWheel: true,
