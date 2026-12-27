@@ -57,7 +57,7 @@ export default function ImmersiveCanvas() {
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     if (ready || !visible) return;
-    const timer = setTimeout(() => setMode("fallback"), 6500);
+    const timer = setTimeout(() => setMode("fallback"), 15000);
     return () => clearTimeout(timer);
   }, [ready, visible]);
   const [reduce, setReduce] = useState(reduced);
@@ -155,6 +155,7 @@ export default function ImmersiveCanvas() {
     };
   }, []);
   useEffect(() => {
+    if (!ready) return;
     gsap.registerPlugin(ScrollTrigger);
     const callbacks: Array<() => void> = [];
     const ctx = gsap.context(() => {
@@ -239,7 +240,7 @@ export default function ImmersiveCanvas() {
       callbacks.forEach((fn) => fn());
       ctx.revert();
     };
-  }, [reduce]);
+  }, [reduce, ready]);
   return (
     <div
       ref={canvas}

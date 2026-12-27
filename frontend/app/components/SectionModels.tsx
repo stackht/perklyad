@@ -1,5 +1,5 @@
 import { chapterPose } from "./sceneMotion";
-import { useMemo, useRef, useEffect, useState } from "react";
+import { useMemo, useRef, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import * as T from "three";
@@ -261,9 +261,19 @@ function Piece({ name }: { name: Form }) {
     });
     return () => observer.disconnect();
   }, [name]);
-  useFrame(({ clock, size, viewport }, dt) => {
+  useFrame(({ clock, size, viewport, scene }, dt) => {
     const g = root.current;
-    if (!g?.userData.anchor) return;
+    if (!g) return;
+    if (scene.userData.preparing) {
+      // Draw every model in the camera frustum during the hidden first pass.
+      g.visible = true;
+      g.scale.setScalar(0.36);
+      return;
+    }
+    if (!g.userData.anchor) {
+      g.visible = false;
+      return;
+    }
     const m = g.userData;
     if (m.nearby === false) {
       g.visible = false;
@@ -368,32 +378,11 @@ function Piece({ name }: { name: Form }) {
     </group>
   );
 }
-function NearbyModel({ name }: { name: Form }) {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => {
-    const node = document.querySelector(
-      '.landing-dark [data-form="' + name + '"]',
-    );
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setMounted(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "60% 0px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [name]);
-  return mounted ? <Piece name={name} /> : null;
-}
 export default function SectionModels() {
   return (
     <>
       {(Object.keys(parts) as Form[]).map((name) => (
-        <NearbyModel key={name} name={name} />
+        <Piece key={name} name={name} />
       ))}
     </>
   );

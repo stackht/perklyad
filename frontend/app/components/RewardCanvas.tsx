@@ -37,6 +37,11 @@ function RewardOrbit({
   }, []);
   useFrame((state, delta) => {
     if (!group.current) return;
+    if (state.scene.userData.preparing) {
+      group.current.visible = true;
+      group.current.scale.setScalar(baseScale);
+      return;
+    }
     const t = state.clock.elapsedTime;
     smooth.current.lerp(target.current, 0.06);
 
@@ -339,15 +344,21 @@ function Scene({
 }
 
 function FirstPaint({ done }: { done: () => void }) {
-  const frames = useRef(0);
-  useFrame(({ gl }) => {
-    if (
-      frames.current < 2 &&
-      !gl.getContext().isContextLost() &&
-      ++frames.current === 2
-    )
+  // Negative priority runs before the models without taking over R3F's renderer.
+  // First draw every mesh, then draw the correct scroll pose before revealing it.
+  const phase = useRef<"prepare" | "position" | "reveal" | "done">("prepare");
+  useFrame(({ gl, scene }) => {
+    if (phase.current === "done" || gl.getContext().isContextLost()) return;
+    scene.userData.preparing = phase.current === "prepare";
+    if (phase.current === "prepare") {
+      if (scene.environment) phase.current = "position";
+    } else if (phase.current === "position") {
+      phase.current = "reveal";
+    } else {
+      phase.current = "done";
       done();
-  });
+    }
+  }, -2);
   return null;
 }
 export default function RewardCanvas({

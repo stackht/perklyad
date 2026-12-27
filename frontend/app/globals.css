@@ -1435,3 +1435,27 @@ aside .sculpture-body {
   mask: url("/perkly.svg") center / contain no-repeat;
 }
 footer .perkly-wordmark { width: 84px; }
+
+/* Preserve section geometry for Three.js while the first two frames render. */
+.fixed-in-scene[data-stage="loading"] ~ main {
+  visibility:hidden;
+  opacity:0;
+}
+.fixed-in-scene ~ main { transition:opacity .38s ease-out; }
+.fixed-in-scene[data-stage] .scene-loader { top:50%;left:50%; }
+.fixed-in-scene .scene-loader::after {
+  content:"";position:absolute;top:calc(100% + 22px);left:50%;
+  translate:-50% 0;width:106px;height:36px;background:#f4f3ff;
+  mask:url("/perkly.svg") center / contain no-repeat;
+}
+.fixed-in-scene:not([data-stage="loading"]) .scene-loader span {animation:none}
+html:has(.fixed-in-scene[data-stage="loading"]) {overflow:hidden}
+@media(prefers-reduced-motion:reduce){
+ .fixed-in-scene .scene-loader span{animation:none}
+}
+
+@media (scripting: none) {
+  html:has(.fixed-in-scene[data-stage="loading"]) { overflow: auto; }
+  .fixed-in-scene[data-stage="loading"] ~ main { visibility:visible;opacity:1; }
+  .fixed-in-scene .scene-loader { display:none; }
+}
