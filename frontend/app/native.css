@@ -1,0 +1,83 @@
+.native {
+  background: #07060f;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-bottom: 100px;
+}
+.native .landing-nav,
+.native .dash-mast {
+  padding-top: calc(env(safe-area-inset-top) + 8px);
+}
+.native .landing-nav a[href*="login"] {
+  display: block;
+  padding: 12px 8px;
+  color: #f4f3ff;
+}
+.native .landing-nav a[href*="register"],
+.native .floating-contact {
+  display: none;
+}
+.native .entry-route {
+  padding-block: calc(24px + env(safe-area-inset-top))
+    calc(24px + env(safe-area-inset-bottom));
+}
+.native .entry-route input,
+.native .dash-main :is(input, textarea, select) {
+  font-size: 16px;
+}
+.native .dash-mast {
+  backdrop-filter: none;
+  background: #0c0a19f7;
+}
+.native .dash-mast .dash-wrap {
+  min-height: 62px;
+  padding-top: 0;
+}
+.native .dash-main {
+  padding-bottom: calc(110px + env(safe-area-inset-bottom));
+}
+.native .dash-mast nav {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  margin: 0;
+  justify-content: space-evenly;
+  padding: 8px max(6px, env(safe-area-inset-right))
+    calc(8px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+  border-top: 1px solid #ffffff20;
+  background: rgba(15, 12, 34, 0.95);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 -10px 30px #07060f40;
+}
+.native .dash-mast nav a {
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0;
+  padding: 8px 0;
+  gap: 0;
+  border-radius: 16px;
+  transition:
+    background 0.24s,
+    color 0.24s;
+}
+.native .dash-mast nav a::after {
+  content: attr(data-tab);
+  font-size: clamp(10px, 3vw, 13px);
+  margin-top: 4px;
+}
+.native .dash-mast nav a svg {
+  height: 21px;
+  width: 21px;
+}
+.native .dash-mast nav a[aria-current] {
+  background: linear-gradient(160deg, #5632be80, #351f772b);
+  color: #fff;
+}
+.native .dash-mast nav a[aria-current] svg {
+  color: #c4b4ff;
+}
+@media (max-height: 500px) {
+  .native .dash:has(input:focus, textarea:focus) nav {
+    display: none;
+  }
+}

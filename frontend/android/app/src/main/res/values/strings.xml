@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Perkly</string>
+    <string name="title_activity_main">Perkly</string>
+    <string name="package_name">com.perklyad.app</string>
+    <string name="custom_url_scheme">com.perklyad.app</string>
+</resources>

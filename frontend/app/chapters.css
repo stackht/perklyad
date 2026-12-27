@@ -1,0 +1,435 @@
+/* Each story panel pairs a single optical focus with the copy. */
+.landing-dark {
+  --gutter: clamp(20px, 4vw, 88px);
+  --scene-height: max(100svh, 690px);
+}
+.landing-dark .page-edge {
+  padding-inline: var(--gutter);
+}
+.landing-dark :is(#how, #offers, #choice, #brands) {
+  position: relative;
+  scroll-margin-top: 72px;
+}
+.landing-dark :is(#how, #offers, #choice, #brands) h2 {
+  font-size: clamp(2.3rem, 5.35vw, 7.2rem);
+  line-height: 1.06;
+  letter-spacing: -0.064em;
+  text-wrap: balance;
+}
+.landing-dark section:not(.hero-stage) h2 + p,
+.landing-dark :is(#how > div:first-child, #offers .reveal > div) > p {
+  font-size: clamp(1rem, 1.25vw, 1.35rem);
+  line-height: 1.6;
+  max-width: 39ch;
+  color: #cbc8e2;
+}
+.landing-dark section:not(.hero-stage) p:has(+ h2) {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  font-size: clamp(0.8125rem, 0.95vw, 1rem);
+  color: #ff9986;
+}
+.landing-dark #how {
+  min-height: var(--scene-height);
+  padding-block: clamp(88px, 10vh, 140px) 4vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(ellipse at 74% 36%, #4874ec24, transparent 54%);
+}
+.landing-dark #offers {
+  padding-block: 8vh 12vh;
+}
+.landing-dark #how > div:first-child,
+.landing-dark #offers .reveal > div,
+.landing-dark #brands > div {
+  display: grid;
+  grid-template-columns: 52fr 48fr;
+  grid-template-rows: 1fr 1fr;
+  gap: clamp(18px, 3vh, 40px) 0;
+  align-items: center;
+  min-height: 60svh;
+  margin: 0;
+}
+.landing-dark #how > div:first-child,
+.landing-dark #offers .reveal > div {
+  grid-template-rows: auto auto;
+  align-content: center;
+}
+.landing-dark
+  :is(#how > div:first-child, #offers .reveal > div, #brands > div)
+  > div:first-child {
+  grid-area: 1/1;
+  align-self: end;
+  max-width: none;
+}
+.landing-dark
+  :is(#how > div:first-child, #offers .reveal > div, #brands > div)
+  > :last-child {
+  grid-area: 2/1;
+  align-self: start;
+  justify-self: start;
+}
+.landing-dark :is(#how, #offers, #brands) .sculpture {
+  grid-area: 1/2/3/3;
+  justify-self: center;
+  width: min(41vw, 58svh);
+  align-self: center;
+}
+.landing-dark .sculpture:before {
+  inset: -18%;
+  background: radial-gradient(ellipse, #9174ff29, transparent 66%);
+}
+.landing-dark #how > div:nth-child(2) {
+  margin-top: 3vh;
+  gap: 4vw;
+}
+.landing-dark .step-item h3 {
+  font-size: clamp(1rem, 1.55vw, 1.8rem);
+  margin-top: 12px;
+}
+.landing-dark .step-item p {
+  font-size: clamp(1rem, 1.1vw, 1.18rem);
+  max-width: 38ch;
+}
+.landing-dark #choice > .page-edge {
+  min-height: var(--scene-height);
+  padding-block: 8vh;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vw;
+}
+.landing-dark #choice .max-w-lg {
+  max-width: none;
+}
+.landing-dark #choice .consent-stage {
+  min-height: clamp(570px, 80vh, 900px);
+  border: 0;
+  background: none;
+  overflow: visible;
+}
+.landing-dark #choice .sculpture {
+  width: min(38vw, 52vh);
+  top: 7%;
+}
+.landing-dark #choice .consent-brand {
+  top: 77%;
+  width: min(96%, 440px);
+}
+.landing-dark #choice .consent-stage > div:last-child {
+  bottom: 2%;
+  left: 6%;
+  right: 6%;
+}
+.landing-dark #choice .consent-stage > div:nth-child(3),
+.landing-dark #choice .consent-stage > div:nth-child(4) {
+  top: 0;
+}
+.landing-dark #offers .reveal > div {
+  min-height: 64svh;
+}
+.landing-dark #offers .sculpture {
+  width: min(43vw, 62vh);
+}
+.landing-dark #offers .offer-track {
+  padding-inline: 8px;
+  gap: 16px;
+}
+.landing-dark #offers .offer-poster {
+  width: clamp(236px, 20vw, 380px);
+  height: clamp(292px, 24vw, 456px);
+}
+#offers .poster-orb span {
+  font-size: clamp(1.85rem, 3vw, 2.75rem);
+}
+.landing-dark #brands > div {
+  min-height: 92svh;
+  grid-template-columns: 48fr 52fr;
+  grid-template-rows: auto auto;
+  align-content: center;
+}
+.landing-dark #brands .sculpture {
+  width: min(43vw, 64vh);
+  translate: -5% 0;
+}
+.landing-dark #brands a,
+.landing-dark #choice a {
+  font-size: clamp(1rem, 1.05vw, 1.2rem);
+}
+.landing-dark #brands a {
+  background: #6746dd;
+  padding: 1rem 1.6rem;
+}
+.landing-dark #brands a:hover {
+  background: #5930da;
+}
+@media (min-width: 768px) {
+  .landing-dark .hero-stage .hero-title {
+    font-size: clamp(2.5rem, 6.25vw, 7.6rem);
+  }
+  .landing-dark .hero-stage .hero-copy {
+    max-width: min(46%, 54ch);
+  }
+}
+@media (max-width: 767px) {
+  .landing-dark #how > div:first-child,
+  .landing-dark #offers .reveal > div,
+  .landing-dark #brands > div,
+  .landing-dark #choice > .page-edge {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 24px;
+  }
+  .landing-dark
+    :is(#how > div:first-child, #offers .reveal > div, #brands > div)
+    > div:first-child {
+    align-self: stretch;
+  }
+  .landing-dark :is(#how, #offers, #choice, #brands) h2 {
+    font-size: clamp(2rem, 8.8vw, 4.5rem);
+  }
+  .landing-dark :is(#how, #offers, #brands) .sculpture {
+    width: min(76vw, 45svh);
+    align-self: center;
+  }
+  .landing-dark #choice > .page-edge {
+    flex-direction: column-reverse;
+  }
+  .landing-dark #choice .consent-stage {
+    min-height: 500px;
+  }
+  .landing-dark #choice .sculpture {
+    width: min(70vw, 260px);
+    top: 6%;
+  }
+  .landing-dark #choice .consent-brand {
+    top: 68%;
+  }
+  .landing-dark #choice .consent-stage > div:last-child {
+    left: 0;
+    right: 0;
+  }
+  .landing-dark #how > div:nth-child(2) {
+    gap: 0;
+  }
+  .landing-dark #brands > div {
+    padding-block: 80px;
+  }
+}
+html.lenis {
+  scroll-behavior: auto !important;
+}
+.offer-rail {
+  margin-top: clamp(18px, 3vh, 44px);
+  padding: 24px 0;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  outline-offset: -4px;
+}
+.rail-dragging {
+  cursor: grabbing;
+}
+.offer-track {
+  align-items: center;
+  will-change: transform;
+}
+#offers .offer-poster {
+  background: radial-gradient(
+    ellipse at 50% 28%,
+    color-mix(in srgb, var(--tint), transparent 61%),
+    #131123 70%,
+    #0c0a17
+  );
+  transition:
+    border-color 0.35s,
+    translate 0.45s,
+    rotate 0.42s;
+  transform-origin: 50% 85%;
+}
+#offers .offer-art {
+  position: absolute;
+  inset: 0 0 40%;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+#offers .poster-orb {
+  top: 53%;
+  width: 49%;
+  transform: translate(-50%, -50%);
+  background:
+    radial-gradient(circle at 29% 22%, #fff, transparent 8%),
+    radial-gradient(
+      circle at 35% 24%,
+      color-mix(in srgb, var(--tint), white 42%),
+      var(--tint) 31%,
+      #1d1539 66%,
+      #090815 80%
+    );
+}
+#offers .poster-orb:after {
+  background: conic-gradient(
+    from 20deg,
+    transparent 5%,
+    #ffffff47 20%,
+    transparent 34%,
+    transparent 65%,
+    #ffffff20,
+    transparent
+  );
+  animation: offer-spin 7s linear infinite;
+}
+#offers .offer-art i {
+  position: absolute;
+  top: 53%;
+  left: 50%;
+  width: 68%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tint), white 32%);
+  transform: translate(-50%, -50%) rotate(-28deg) rotateX(66deg);
+  mask-image: linear-gradient(transparent 25%, black 53%);
+}
+#offers .offer-art i:after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 78%, #fff 96%, transparent);
+  mask: radial-gradient(closest-side, transparent 96%, black 98%);
+  animation: offer-spin 4s linear infinite;
+}
+#offers .offer-art i + i {
+  width: 73%;
+  opacity: 0.55;
+  transform: translate(-50%, -50%) rotate(-22deg) rotateX(66deg);
+}
+#offers .offer-poster:nth-child(4n + 2) i {
+  transform: translate(-50%, -50%) rotate(24deg) rotateX(62deg);
+}
+#offers .offer-poster:nth-child(4n + 2) i + i {
+  transform: translate(-50%, -50%) rotate(40deg) rotateX(62deg);
+}
+#offers .offer-poster:nth-child(4n + 3) i {
+  transform: translate(-50%, -50%) rotate(72deg) rotateX(60deg);
+}
+#offers .offer-poster:nth-child(4n + 3) i + i {
+  transform: translate(-50%, -50%) rotate(-60deg) rotateX(60deg);
+}
+#offers .offer-poster:nth-child(4n + 4) i {
+  transform: translate(-50%, -50%) rotate(-8deg) rotateX(74deg);
+}
+#offers .offer-poster:nth-child(4n + 4) i + i {
+  transform: translate(-50%, -42%) rotate(-8deg) rotateX(74deg);
+}
+#offers .offer-art {
+  animation: offer-float 5s ease-in-out infinite alternate;
+}
+#offers article:nth-child(4n + 2) .offer-art {
+  animation-delay: -2s;
+}
+#offers article:nth-child(4n + 3) .offer-art {
+  animation-delay: -4s;
+}
+#offers article:nth-child(4n + 4) .offer-art {
+  animation-delay: -6s;
+}
+#offers .offer-rail:not(.rail-active) .offer-art,
+#offers .offer-rail:not(.rail-active) .offer-art :after {
+  animation-play-state: paused;
+}
+@keyframes offer-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes offer-float {
+  from {
+    translate: 0 -3%;
+    rotate: -3deg;
+  }
+  to {
+    translate: 0 4%;
+    rotate: 3deg;
+  }
+}
+@media (hover: hover) {
+  #offers .offer-rail:not(.rail-dragging) article:hover {
+    translate: 0 -12px;
+    border-color: var(--tint);
+    transform: perspective(1050px) rotateX(var(--rx, 0deg))
+      rotateY(var(--ry, 0deg));
+    transition:
+      transform 0.24s ease-out,
+      translate 0.35s,
+      border-color 0.35s;
+  }
+  #offers article:hover .poster-orb {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+@media (max-width: 1350px) {
+  #offers .offer-art {
+    bottom: 45%;
+  }
+  #offers .poster-orb {
+    width: 43%;
+  }
+  #offers .offer-poster h3 {
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #offers .offer-art {
+    animation-duration: 5s !important;
+    animation-iteration-count: infinite !important;
+  }
+  #offers .offer-art i:after,
+  #offers .poster-orb:after {
+    animation-duration: 6s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+@media (max-width: 420px), (min-width: 768px) and (max-width: 920px) {
+  .landing-dark #choice .consent-stage > div:nth-child(3) {
+    max-width: 48%;
+  }
+  .landing-dark #choice .consent-stage > div:last-child {
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  .consent-brand {
+    gap: 0.625rem;
+    padding: 0.875rem;
+  }
+}
+/* Animate the inner object while keeping the layout anchor stable. */
+.fixed-in-scene[data-stage="fallback"] ~ main .sculpture-body {
+  scale: var(--arrival, 1);
+  opacity: var(--arrival, 1);
+  translate: var(--sweep-x, 0%) var(--sweep-y, 0%);
+  rotate: y var(--sweep-turn, 0deg);
+}
+.fixed-in-scene[data-stage="fallback"]
+  ~ main
+  .consent-stage:has([aria-pressed="true"])
+  .sculpture-body {
+  scale: calc(1.1 * var(--arrival, 1));
+}
+.fixed-in-scene .orbit-stage {
+  transition: none;
+}
+.landing-dark #choice,
+.landing-dark #brands {
+  border-color: transparent;
+  background: radial-gradient(ellipse at 50% 50%, #201a3938, transparent 72%);
+}
+.landing-dark .soft-rule {
+  background: linear-gradient(90deg, transparent, #8772c733, transparent);
+}

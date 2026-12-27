@@ -1,0 +1,35 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: perkly
+      POSTGRES_USER: perkly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-perkly_local_only}
+    volumes:
+      - perkly_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U perkly -d perkly"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://perkly:${POSTGRES_PASSWORD:-perkly_local_only}@db:5432/perkly
+      JWT_SECRET: ${JWT_SECRET:-replace-this-local-secret}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://localhost:3001}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build: ./frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+volumes:
+  perkly_postgres:

@@ -1,0 +1,6 @@
+{
+ "name":"perklyad",
+ "pages_build_output_dir":"out",
+ "compatibility_date":"2025-10-01",
+ "d1_databases":[{"binding":"DB","database_name":"perklyad-db","database_id":"9b6a8a5a-71a6-4901-b9b3-a7a383e094e9"}]
+}
