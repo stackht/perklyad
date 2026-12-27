@@ -1020,47 +1020,6 @@ textarea {
     transform: translate(-50%, -50%) scale(var(--zoom, 1));
   }
 }
-.fixed-in-scene .scene-loader {
-  position: absolute;
-  top: 50%;
-  left: 74%;
-  width: 86px;
-  height: 86px;
-  translate: -50% -50%;
-  transition:
-    opacity 0.38s,
-    scale 0.48s;
-}
-.scene-loader span {
-  position: absolute;
-  inset: 0;
-  border: 2px solid transparent;
-  border-top-color: #cebaff;
-  border-bottom-color: #856aff;
-  border-radius: 50%;
-  animation: perk-load 1.45s linear infinite;
-}
-.scene-loader span:nth-child(2) {
-  inset: 12px;
-  border-color: #ff9277 transparent;
-  animation-direction: reverse;
-  animation-duration: 1s;
-}
-.scene-loader span:last-child {
-  inset: 34px;
-  border: none;
-  background: #f4f3ff;
-  box-shadow: 0 0 36px #977dff;
-}
-@keyframes perk-load {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.fixed-in-scene:not([data-stage="loading"]) .scene-loader {
-  opacity: 0;
-  scale: 0.5;
-}
 .fixed-in-scene > div:not(.scene-loader) {
   transition: opacity 0.6s 0.18s;
 }
@@ -1181,10 +1140,7 @@ aside .sculpture-body {
   }
 }
 @media (max-width: 767px) {
-  .fixed-in-scene .scene-loader {
-    top: 77%;
-    left: 50%;
-  }
+
   #how > div:first-child,
   #offers .reveal > div {
     grid-template-columns: 1fr auto;
@@ -1442,17 +1398,8 @@ footer .perkly-wordmark { width: 84px; }
   opacity:0;
 }
 .fixed-in-scene ~ main { transition:opacity .38s ease-out; }
-.fixed-in-scene[data-stage] .scene-loader { top:50%;left:50%; }
-.fixed-in-scene .scene-loader::after {
-  content:"";position:absolute;top:calc(100% + 22px);left:50%;
-  translate:-50% 0;width:106px;height:36px;background:#f4f3ff;
-  mask:url("/perkly.svg") center / contain no-repeat;
-}
-.fixed-in-scene:not([data-stage="loading"]) .scene-loader span {animation:none}
 html:has(.fixed-in-scene[data-stage="loading"]) {overflow:hidden}
-@media(prefers-reduced-motion:reduce){
- .fixed-in-scene .scene-loader span{animation:none}
-}
+
 
 @media (scripting: none) {
   html:has(.fixed-in-scene[data-stage="loading"]) { overflow: auto; }

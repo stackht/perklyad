@@ -3,7 +3,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { heroExit } from "./sceneMotion";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
-import SectionModels from "./SectionModels";
+import SectionModels, { modelNames } from "./SectionModels";
 import * as THREE from "three";
 function RewardOrbit({
   reducedMotion,
@@ -38,7 +38,7 @@ function RewardOrbit({
   useFrame((state, delta) => {
     if (!group.current) return;
     if (state.scene.userData.preparing) {
-      group.current.visible = true;
+      group.current.visible = state.scene.userData.preparing === "coin";
       group.current.scale.setScalar(baseScale);
       return;
     }
@@ -343,31 +343,91 @@ function Scene({
   );
 }
 
-function FirstPaint({ done }: { done: () => void }) {
-  // Negative priority runs before the models without taking over R3F's renderer.
-  // First draw every mesh, then draw the correct scroll pose before revealing it.
-  const phase = useRef<"prepare" | "position" | "reveal" | "done">("prepare");
+type Report = (completed: number, total: number) => void;
+function FirstPaint({
+  failed,
+  done,
+  embedded,
+  report,
+}: {
+  failed: () => void;
+  done: () => void;
+  embedded: boolean;
+  report?: Report;
+}) {
+  const stages = useMemo(
+    () => ["coin", ...(embedded ? [] : modelNames), "position"],
+    [embedded],
+  );
+  const index = useRef(-1);
+  const pending = useRef<{
+    gpu: WebGL2RenderingContext;
+    sync: WebGLSync;
+  } | null>(null);
+  useEffect(
+    () => () => {
+      const q = pending.current;
+      if (q) q.gpu.deleteSync(q.sync);
+      pending.current = null;
+    },
+    [],
+  );
+  // This runs before the models. Each fence tracks the previous frame's GPU
+  // commands without blocking the main thread while shaders compile.
   useFrame(({ gl, scene }) => {
-    if (phase.current === "done" || gl.getContext().isContextLost()) return;
-    scene.userData.preparing = phase.current === "prepare";
-    if (phase.current === "prepare") {
-      if (scene.environment) phase.current = "position";
-    } else if (phase.current === "position") {
-      phase.current = "reveal";
+    if (index.current >= stages.length) return;
+    const gpu = gl.getContext() as WebGL2RenderingContext;
+    if (gpu.isContextLost()) return;
+    if (index.current === -1) {
+      scene.userData.preparing = "lighting";
+      if (!scene.environment) return;
+      // Compile the real materials and submit geometry at a small pixel cost.
+      const size = gl.getSize(new THREE.Vector2());
+      gl.setScissor(
+        Math.max(0, size.x / 2 - 32),
+        Math.max(0, size.y / 2 - 32),
+        64,
+        64,
+      );
+      gl.setScissorTest(true);
     } else {
-      phase.current = "done";
-      done();
+      const sync =
+        pending.current?.sync ??
+        gpu.fenceSync(gpu.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      if (sync) {
+        if (!pending.current) {
+          pending.current = { gpu, sync };
+          gpu.flush();
+        }
+        const result = gpu.clientWaitSync(sync, 0, 0);
+        if (result === gpu.TIMEOUT_EXPIRED) return;
+        if (result === gpu.WAIT_FAILED) {
+          gl.setScissorTest(false);
+          failed();
+          return;
+        }
+        gpu.deleteSync(sync);
+        pending.current = null;
+      }
     }
+    const next = ++index.current;
+    report?.(3 + next, 3 + stages.length);
+    const stage = stages[next];
+    if (stage === "position") gl.setScissorTest(false);
+    scene.userData.preparing = stage === "position" ? undefined : stage;
+    if (next === stages.length) done();
   }, -2);
   return null;
 }
 export default function RewardCanvas({
   visible,
   embedded = false,
+  report,
   setMode,
 }: {
   visible: boolean;
   embedded?: boolean;
+  report?: Report;
   setMode: (mode: "live" | "fallback") => void;
 }) {
   const [supported, setSupported] = useState(false);
@@ -375,6 +435,7 @@ export default function RewardCanvas({
     const probe = document.createElement("canvas").getContext("webgl2");
     if (!probe) return setMode("fallback");
     probe.getExtension("WEBGL_lose_context")?.loseContext();
+    report?.(1, modelNames.length + 5);
     setSupported(true);
   }, []);
   if (!supported) return null;
@@ -394,6 +455,7 @@ export default function RewardCanvas({
       }}
       frameloop={visible ? "always" : "never"}
       onCreated={({ gl }) => {
+        report?.(2, modelNames.length + 5);
         gl.setClearColor("#07060F", 0);
         const element = gl.domElement;
         const lost = () => setMode("fallback");
@@ -404,7 +466,12 @@ export default function RewardCanvas({
       }}
     >
       <Scene reducedMotion={false} embedded={embedded} />
-      <FirstPaint done={() => setMode("live")} />
+      <FirstPaint
+        failed={() => setMode("fallback")}
+        embedded={embedded}
+        report={report}
+        done={() => setMode("live")}
+      />
     </Canvas>
   );
 }

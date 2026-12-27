@@ -1,27 +1,43 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useRef, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { API, clearToken, token, request, type User } from "@/lib/api";
+import {
+  saveToken,
+  API,
+  clearToken,
+  token,
+  request,
+  type User,
+} from "@/lib/api";
 type Auth = {
   user: User | null;
   loading: boolean;
-  refresh: () => Promise<void>;
+  signIn: (session: { user: User; access_token: string }) => Promise<void>;
   logout: () => void;
 };
 const Context = createContext<Auth>({
   user: null,
   loading: true,
-  refresh: async () => {},
+  signIn: async () => {},
   logout: () => {},
 });
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const version = useRef(0);
+  const signIn: Auth["signIn"] = async (session) => {
+    await saveToken(session.access_token);
+    version.current++;
+    setUser(session.user);
+    setLoading(false);
+  };
   const refresh = async () => {
+    const start = version.current;
     try {
-      setUser((await token()) ? await request<User>("/auth/me") : null);
+      const profile = (await token()) ? await request<User>("/auth/me") : null;
+      if (start === version.current) setUser(profile);
     } catch {
-      setUser(null);
+      if (start === version.current) setUser(null);
     } finally {
       setLoading(false);
     }
@@ -30,17 +46,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void refresh();
   }, []);
   const logout = async () => {
+    version.current++;
     const current = await token();
     await clearToken();
     setUser(null);
-    if (current && !API.includes("localhost"))
+    if (
+      typeof current === "string" &&
+      !current.startsWith("demo:") &&
+      !API.includes("localhost")
+    )
       void fetch(API + "/auth/logout", {
         method: "POST",
         headers: { Authorization: "Bearer " + current },
       }).catch(() => {});
   };
   return (
-    <Context.Provider value={{ user, loading, refresh, logout }}>
+    <Context.Provider value={{ user, loading, signIn, logout }}>
       {children}
     </Context.Provider>
   );

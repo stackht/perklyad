@@ -235,6 +235,7 @@ function Horn() {
 }
 
 const parts = { compass: Compass, shield: Shield, ticket: Passes, horn: Horn };
+export const modelNames = Object.keys(parts) as Form[];
 type Form = keyof typeof parts;
 function Piece({ name }: { name: Form }) {
   const root = useRef<T.Group>(null);
@@ -265,8 +266,7 @@ function Piece({ name }: { name: Form }) {
     const g = root.current;
     if (!g) return;
     if (scene.userData.preparing) {
-      // Draw every model in the camera frustum during the hidden first pass.
-      g.visible = true;
+      g.visible = scene.userData.preparing === name;
       g.scale.setScalar(0.36);
       return;
     }
@@ -381,7 +381,7 @@ function Piece({ name }: { name: Form }) {
 export default function SectionModels() {
   return (
     <>
-      {(Object.keys(parts) as Form[]).map((name) => (
+      {modelNames.map((name) => (
         <Piece key={name} name={name} />
       ))}
     </>

@@ -70,6 +70,14 @@ const offers = [
 export default function Home() {
   return (
     <Experience>
+      {/* The native file server returns this document for every deep link.
+          Normalize the URL before Next hydrates its home route tree. */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html:
+            'if(location.hostname==="localhost" && window.Capacitor?.isNativePlatform?.() && location.pathname!=="/"){window.perklyResume=location.pathname;history.replaceState(null,"","/")}',
+        }}
+      />
       <LenisProvider />
       <main className="landing-dark min-h-screen overflow-x-clip">
         <header className="page-edge landing-nav relative z-20 flex items-center justify-between py-5">

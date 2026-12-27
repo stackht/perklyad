@@ -1,0 +1,160 @@
+.fixed-in-scene .scene-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 53% 50% at 49% 50%, #5431bf50, transparent),
+    radial-gradient(ellipse 46% 58% at 5% 100%, #3d1a74a6, transparent),
+    radial-gradient(ellipse 48% 52% at 100% 0%, #842a464d, transparent), #07060f;
+  transition:
+    opacity 0.38s ease,
+    visibility 0.38s;
+}
+.fixed-in-scene:not([data-stage="loading"]) .scene-loader {
+  opacity: 0;
+  visibility: hidden;
+}
+.fixed-in-scene:not([data-stage="loading"]) .scene-loader * {
+  animation-play-state: paused;
+}
+.launch-center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: clamp(195px, 24vw, 395px);
+  animation: perkly-focus 0.78s cubic-bezier(0.15, 0.82, 0.21, 1) both;
+}
+.launch-logo {
+  width: 100%;
+  aspect-ratio: 346/118;
+  mask: url("/perkly.svg") center/contain no-repeat;
+  background: linear-gradient(
+    106deg,
+    #bdabff 10%,
+    #fff 34%,
+    #ffb6a5 41%,
+    #fff 46%,
+    #dbceff 63%,
+    #fff 75%
+  );
+  background-size: 270% 100%;
+  animation: perkly-light 2.3s ease-in-out infinite alternate;
+}
+.launch-track {
+  width: 90%;
+  height: 3px;
+  margin: clamp(32px, 4.5vh, 56px) 0 16px;
+  border-radius: 4px;
+  background: #d9ceff25;
+}
+.launch-track div {
+  transform-origin: left;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #795dfd, #d4bdff 62%, #ff8570);
+  box-shadow: 0 0 14px #b484ffb0;
+  transition: transform 0.15s ease-out;
+}
+.launch-count {
+  font:
+    500 clamp(1rem, 1.4vw, 1.3rem)/1.3 "Unbounded Variable",
+    sans-serif;
+  letter-spacing: 0.035em;
+  font-variant-numeric: tabular-nums;
+  color: #f4f3ff;
+}
+.launch-count span {
+  font-size: 0.72em;
+  color: #ffab9b;
+  margin-left: 3px;
+}
+.launch-orbits {
+  position: absolute;
+  width: max(80vw, 540px);
+  height: max(42vh, 320px);
+  rotate: -19deg;
+  animation: perkly-bank 7s ease-in-out infinite alternate;
+}
+.launch-orbits i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid #bca9ff40;
+  border-top-color: #ac91ff96;
+  box-shadow:
+    0 -9px 35px #753aff22,
+    inset 0 12px 22px #7846ff12;
+}
+.launch-orbits i:nth-child(2) {
+  inset: 10% -18%;
+  rotate: 9deg;
+  border-color: #ff998322;
+  border-bottom-color: #ff987990;
+  box-shadow: 0 10px 35px #ff7a6622;
+}
+.launch-orbits i:nth-child(3) {
+  inset: -10% 6%;
+  rotate: -9deg;
+  opacity: 0.55;
+}
+.launch-orbits i:after {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: white;
+  box-shadow:
+    0 0 7px 3px #a490ff,
+    0 0 25px 8px #7d55ff;
+  offset-path: ellipse(50% 50% at 50% 50%);
+  animation: perkly-orbit 5s linear infinite;
+}
+.launch-orbits i:nth-child(2):after {
+  animation-duration: 7s;
+  animation-delay: -2s;
+  animation-direction: reverse;
+  box-shadow:
+    0 0 7px 3px #ff967d,
+    0 0 25px 8px #ff6640;
+}
+.launch-orbits i:nth-child(3):after {
+  animation-delay: -3s;
+  width: 5px;
+  height: 5px;
+}
+@keyframes perkly-focus {
+  from {
+    opacity: 0.15;
+    transform: scale(0.84) translateY(16px);
+  }
+}
+@keyframes perkly-light {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0 50%;
+  }
+}
+@keyframes perkly-bank {
+  to {
+    transform: rotate(13deg) scale(1.08);
+  }
+}
+@keyframes perkly-orbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-loader *,
+  .launch-orbits i:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

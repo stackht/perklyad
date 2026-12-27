@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import SceneLoader from "./SceneLoader";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { chapterPose, heroExit } from "./sceneMotion";
 import OrbitTokenArt from "./OrbitTokenArt";
 import dynamic from "next/dynamic";
@@ -53,13 +54,27 @@ function OrbitFallback() {
 }
 export default function ImmersiveCanvas() {
   const [mode, setMode] = useState<"loading" | "live" | "fallback">("loading");
+  const [percent, setPercent] = useState(0);
+  const report = useCallback(
+    (done: number, total: number) =>
+      setPercent((prev) => Math.max(prev, Math.round((done * 100) / total))),
+    [],
+  );
+  useEffect(() => {
+    if (percent !== 100 || mode !== "loading") return;
+    const timer = setTimeout(() => setMode("live"), 300);
+    return () => clearTimeout(timer);
+  }, [percent, mode]);
+  const onMode = useCallback((next: "live" | "fallback") => {
+    if (next === "fallback") setMode(next);
+  }, []);
   const ready = mode !== "loading";
   const [visible, setVisible] = useState(true);
   useEffect(() => {
     if (ready || !visible) return;
     const timer = setTimeout(() => setMode("fallback"), 15000);
     return () => clearTimeout(timer);
-  }, [ready, visible]);
+  }, [ready, visible, percent]);
   const [reduce, setReduce] = useState(reduced);
   const canvas = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -247,16 +262,12 @@ export default function ImmersiveCanvas() {
       className="fixed-in-scene"
       data-stage={mode}
       data-motion={visible ? "on" : "off"}
-      aria-hidden="true"
+      aria-hidden={ready}
     >
-      <div className="scene-loader">
-        <span />
-        <span />
-        <span />
-      </div>
+      <SceneLoader percent={percent} />
       {mode === "fallback" && <OrbitFallback />}
       {mode !== "fallback" && (
-        <RewardCanvas visible={visible} setMode={setMode} />
+        <RewardCanvas report={report} visible={visible} setMode={onMode} />
       )}
     </div>
   );

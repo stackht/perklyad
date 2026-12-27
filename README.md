@@ -12,7 +12,9 @@ Requirements: Node.js 20+, Python 3.11+, and Docker Desktop (for PostgreSQL).
 
 To run the API without Docker, install `backend/requirements.txt` and run `uvicorn app.main:app --reload` from `backend`. This uses a local SQLite database by default. Set `DATABASE_URL`, `JWT_SECRET`, and `CORS_ORIGINS` in the environment for a shared or deployed setup.
 
-### Local FastAPI demo accounts only
+### Demo accounts
+
+On the hosted site and mobile apps these credentials open a device-local sandbox. Demo sessions cannot access hosted accounts or change live records. Local FastAPI uses its seeded development database.
 
 All seeded demo accounts use password `PerklyDemo123!`:
 

@@ -12,7 +12,14 @@ export default function MobileShell() {
   useEffect(() => {
     if (!Capacitor.isNativePlatform() || loading || started.current) return;
     started.current = true;
-    if (user && path === "/") router.replace("/dashboard");
+    const boot = window as Window & { perklyResume?: string };
+    const saved = boot.perklyResume;
+    delete boot.perklyResume;
+    if (saved && /^\/dashboard(?:\/[a-z-]+)*\/?$/.test(saved)) {
+      router.replace(user ? saved : "/login");
+    } else if (saved && /^\/(login|register)\/?$/.test(saved)) {
+      router.replace(user ? "/dashboard" : saved);
+    } else if (user && path === "/") router.replace("/dashboard");
   }, [loading, user, path, router]);
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;

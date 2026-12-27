@@ -6,10 +6,10 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../auth";
-import { API, saveToken } from "@/lib/api";
+import { authenticate } from "@/lib/api";
 export default function Register() {
   const router = useRouter();
-  const { user, refresh } = useAuth();
+  const { user, signIn } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,16 +24,9 @@ export default function Register() {
     setBusy(true);
     setError("");
     try {
-      const r = await fetch(`${API}/auth/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, role }),
-      });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.detail ?? "Could not create account");
-      await saveToken(d.access_token);
-      await refresh();
-      router.replace("/dashboard");
+      await signIn(
+        await authenticate("register", { name, email, password, role }),
+      );
     } catch (x) {
       setError(x instanceof Error ? x.message : "Could not register");
     } finally {
@@ -80,6 +73,8 @@ export default function Register() {
           <input
             required
             type="email"
+            autoCapitalize="none"
+            spellCheck={false}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="mt-2 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none focus:border-forest"
@@ -100,7 +95,10 @@ export default function Register() {
           </span>
         </label>
         {error && (
-          <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+          >
             {error}
           </p>
         )}

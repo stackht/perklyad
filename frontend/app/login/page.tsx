@@ -6,10 +6,10 @@ import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../auth";
-import { API, saveToken } from "@/lib/api";
+import { authenticate } from "@/lib/api";
 export default function Login() {
   const router = useRouter();
-  const { user, refresh } = useAuth();
+  const { user, signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,16 +22,7 @@ export default function Login() {
     setBusy(true);
     setError("");
     try {
-      const r = await fetch(`${API}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.detail ?? "Could not log in");
-      await saveToken(d.access_token);
-      await refresh();
-      router.replace("/dashboard");
+      await signIn(await authenticate("login", { email, password }));
     } catch (x) {
       setError(x instanceof Error ? x.message : "Could not log in");
     } finally {
@@ -57,6 +48,8 @@ export default function Login() {
           <input
             required
             type="email"
+            autoCapitalize="none"
+            spellCheck={false}
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -75,7 +68,10 @@ export default function Login() {
           />
         </label>
         {error && (
-          <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          <p
+            role="alert"
+            className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+          >
             {error}
           </p>
         )}

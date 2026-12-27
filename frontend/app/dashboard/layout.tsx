@@ -148,6 +148,12 @@ function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="dash-wrap dash-main" key={path}>
+        {user?.demo && (
+          <p className="mb-5 rounded-xl border border-violet-400/30 bg-violet-500/10 px-4 py-3 text-sm text-violet-100">
+            <strong>Demo mode</strong> · Sample data only. Changes stay in this
+            session.
+          </p>
+        )}
         {children}
       </main>
     </div>
