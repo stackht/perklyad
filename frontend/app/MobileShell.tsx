@@ -21,6 +21,9 @@ export default function MobileShell() {
       Capacitor.getPlatform() === "android"
         ? import("@capacitor/app").then(({ App }) =>
             App.addListener("backButton", ({ canGoBack }) => {
+              const modal =
+                document.querySelector<HTMLDialogElement>("dialog[open]");
+              if (modal) return modal.close();
               const current = location.pathname.replace(/\/$/, "");
               if (!current || current === "/dashboard") void App.minimizeApp();
               else if (canGoBack) router.back();

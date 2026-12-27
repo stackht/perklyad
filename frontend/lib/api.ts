@@ -11,17 +11,18 @@ export type User = {
 };
 
 const key = "perkly_token";
-const storage = async () =>
-  (await import("@aparajita/capacitor-secure-storage")).SecureStorage;
+const storage = () => import("@aparajita/capacitor-secure-storage");
 export async function token() {
-  return native ? await (await storage()).get(key) : localStorage.getItem(key);
+  return native
+    ? await (await storage()).SecureStorage.get(key)
+    : localStorage.getItem(key);
 }
 export async function saveToken(value: string) {
-  if (native) await (await storage()).set(key, value);
+  if (native) await (await storage()).SecureStorage.set(key, value);
   else localStorage.setItem(key, value);
 }
 export async function clearToken() {
-  if (native) await (await storage()).remove(key);
+  if (native) await (await storage()).SecureStorage.remove(key);
   else localStorage.removeItem(key);
 }
 
